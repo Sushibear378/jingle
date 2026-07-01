@@ -1,3 +1,0 @@
-1. app should only run on desktop, not lay over my other apps
-2. app should only display tasks from my tasks, not my other lists
-3. i should be able to tick off and complete tasks from the panel as well
