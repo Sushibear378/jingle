@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>jingle</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="drag-handle" aria-hidden="true"></div>
+    <main id="app">
+      <div id="signed-out" class="state-panel hidden">
+        <p class="muted">Sign in to see your Google Tasks.</p>
+        <button id="sign-in-btn" type="button">Sign in with Google</button>
+        <p id="auth-error" class="error"></p>
+      </div>
+      <div id="signed-in" class="state-panel hidden">
+        <p id="tasks-msg" class="muted hidden"></p>
+        <ul id="task-list" class="task-list"></ul>
+        <button id="sign-out-btn" type="button" class="link">Sign out</button>
+      </div>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
