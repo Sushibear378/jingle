@@ -40,6 +40,9 @@ pub fn run() {
             commands::sync_now,
             commands::list_tasks,
             commands::complete_task,
+            commands::get_task,
+            commands::update_task,
+            commands::open_task_editor,
         ])
         .setup(|app| {
             if let Some(w) = app.get_webview_window("main") {

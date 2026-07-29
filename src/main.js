@@ -108,10 +108,24 @@ function renderTasks(tasks) {
     due.textContent = d.label;
     li.appendChild(due);
 
-    const title = document.createElement("span");
+    const title = document.createElement("button");
+    title.type = "button";
     title.className = "task-title";
     title.textContent = t.title || "(untitled)";
+    title.title = t.notes ? `${t.title}\n\n${t.notes}` : t.title || "";
+    title.addEventListener("click", () => {
+      invoke("open_task_editor", { taskId: t.id }).catch((err) =>
+        setMsg(String(err)),
+      );
+    });
     li.appendChild(title);
+
+    if (t.notes) {
+      const badge = document.createElement("span");
+      badge.className = "task-notes-badge";
+      badge.setAttribute("aria-hidden", "true");
+      li.appendChild(badge);
+    }
 
     frag.appendChild(li);
   }

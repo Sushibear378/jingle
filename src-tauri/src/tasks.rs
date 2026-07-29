@@ -9,6 +9,7 @@ pub struct Task {
     pub id: String,
     #[serde(default)]
     pub title: String,
+    pub notes: Option<String>,
     pub due: Option<String>,
     #[serde(default)]
     pub status: String,
@@ -56,22 +57,54 @@ pub async fn fetch_all_tasks(access_token: &str, list_id: &str) -> Result<Vec<Ta
     Ok(all)
 }
 
-pub async fn mark_task_completed(
+async fn patch_task(
     access_token: &str,
     list_id: &str,
     task_id: &str,
+    body: serde_json::Value,
 ) -> Result<()> {
     let client = reqwest::Client::new();
     let resp = client
         .patch(format!("{BASE}/lists/{list_id}/tasks/{task_id}"))
         .bearer_auth(access_token)
-        .json(&serde_json::json!({ "status": "completed" }))
+        .json(&body)
         .send()
         .await?;
     if !resp.status().is_success() {
         let status = resp.status();
-        let body = resp.text().await.unwrap_or_default();
-        bail!("complete failed: {status} {body}");
+        let text = resp.text().await.unwrap_or_default();
+        bail!("task update failed: {status} {text}");
     }
     Ok(())
+}
+
+pub async fn mark_task_completed(
+    access_token: &str,
+    list_id: &str,
+    task_id: &str,
+) -> Result<()> {
+    patch_task(
+        access_token,
+        list_id,
+        task_id,
+        serde_json::json!({ "status": "completed" }),
+    )
+    .await
+}
+
+pub async fn update_task_details(
+    access_token: &str,
+    list_id: &str,
+    task_id: &str,
+    title: &str,
+    notes: Option<&str>,
+    due: Option<&str>,
+) -> Result<()> {
+    patch_task(
+        access_token,
+        list_id,
+        task_id,
+        serde_json::json!({ "title": title, "notes": notes, "due": due }),
+    )
+    .await
 }

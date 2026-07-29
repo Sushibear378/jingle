@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="editor">
+    <div id="drag-handle">
+      <button id="close-btn" type="button" class="icon" aria-label="Close">×</button>
+    </div>
+    <main id="app">
+      <form id="edit-form" class="edit-form">
+        <label class="field">
+          <span class="field-label">Title</span>
+          <input id="edit-title" type="text" autocomplete="off" />
+        </label>
+        <label class="field field-grow">
+          <span class="field-label">Details</span>
+          <textarea id="edit-notes" rows="5"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Date</span>
+          <input id="edit-due" type="date" />
+        </label>
+        <p id="edit-msg" class="error"></p>
+        <div class="edit-actions">
+          <button id="cancel-btn" type="button" class="link">Cancel</button>
+          <button id="save-btn" type="submit">Save</button>
+        </div>
+      </form>
+    </main>
+    <script type="module" src="./edit.js"></script>
+  </body>
+</html>

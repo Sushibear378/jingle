@@ -10,6 +10,7 @@ pub async fn run_sync(access_token: &str, db: Arc<Db>) -> Result<()> {
         .map(|t| CachedTask {
             id: t.id,
             title: t.title,
+            notes: t.notes,
             due: t.due,
             status: t.status,
             position: t.position,
