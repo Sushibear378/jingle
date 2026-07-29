@@ -67,6 +67,9 @@ pub fn run() {
                         Ok(t) => t,
                         Err(e) => {
                             eprintln!("background sync: token refresh failed: {e}");
+                            if !state.has_refresh_token() {
+                                let _ = handle.emit("auth-required", ());
+                            }
                             continue;
                         }
                     };

@@ -34,6 +34,15 @@ rusqlite = { version = "0.32", features = ["bundled", "chrono"] }
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
+[profile.dev]
+debug = 0
+incremental = true
+codegen-units = 512
+
+[profile.dev.package."*"]
+opt-level = 0
+debug = false
+
 [profile.release]
 opt-level = "s"
 lto = true

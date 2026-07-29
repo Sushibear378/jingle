@@ -1,9 +1,9 @@
 use anyhow::{anyhow, bail, Result};
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
-use oauth2::basic::BasicClient;
+use oauth2::basic::{BasicClient, BasicErrorResponseType};
 use oauth2::{
     AuthUrl, AuthorizationCode, ClientId, ClientSecret, CsrfToken, EndpointNotSet, EndpointSet,
-    PkceCodeChallenge, RedirectUrl, RefreshToken, Scope, TokenResponse, TokenUrl,
+    PkceCodeChallenge, RedirectUrl, RefreshToken, RequestTokenError, Scope, TokenResponse, TokenUrl,
 };
 use std::net::TcpListener;
 use std::time::Duration;
@@ -140,14 +140,30 @@ pub async fn perform_pkce_flow() -> Result<Tokens> {
     })
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum RefreshError {
+    #[error("refresh token is invalid or revoked")]
+    InvalidGrant,
+    #[error("{0}")]
+    Other(String),
+}
+
 /// Exchange a stored refresh token for a fresh access token.
-pub async fn refresh_access_token(refresh_token: &str) -> Result<Tokens> {
-    let client = base_client()?;
-    let http = http_client()?;
+pub async fn refresh_access_token(refresh_token: &str) -> Result<Tokens, RefreshError> {
+    let client = base_client().map_err(|e| RefreshError::Other(e.to_string()))?;
+    let http = http_client().map_err(|e| RefreshError::Other(e.to_string()))?;
     let token = client
         .exchange_refresh_token(&RefreshToken::new(refresh_token.to_string()))
         .request_async(&http)
-        .await?;
+        .await
+        .map_err(|e| match &e {
+            RequestTokenError::ServerResponse(resp)
+                if matches!(resp.error(), BasicErrorResponseType::InvalidGrant) =>
+            {
+                RefreshError::InvalidGrant
+            }
+            _ => RefreshError::Other(e.to_string()),
+        })?;
 
     let expires_in = token
         .expires_in()

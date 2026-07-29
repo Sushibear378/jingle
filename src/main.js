@@ -79,6 +79,7 @@ async function completeTask(li, taskId) {
   } catch (err) {
     li.classList.remove("completing");
     setMsg(String(err));
+    await refreshStatus();
   }
 }
 
@@ -132,6 +133,7 @@ async function syncAndLoad() {
     await invoke("sync_now");
   } catch (err) {
     setMsg(String(err));
+    await refreshStatus();
     return;
   }
   await loadCached();
@@ -175,6 +177,12 @@ signOutBtn.addEventListener("click", async () => {
 
 listen("tasks-updated", () => {
   loadCached();
+});
+
+listen("auth-required", () => {
+  taskListEl.innerHTML = "";
+  setMsg("");
+  refreshStatus();
 });
 
 refreshStatus().catch((err) => {
